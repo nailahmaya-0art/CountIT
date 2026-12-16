@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CountIt — Penghitung Objek Otomatis</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <div>
+            <h1>CountIt</h1>
+            <p>
+              Penghitung objek otomatis berbasis pengolahan citra digital pada
+              level piksel
+            </p>
+          </div>
+        </div>
+        <div class="stat-pill">
+          <span>Total Objek Terdeteksi</span>
+          <strong id="jumlah">-</strong>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="panel" aria-label="Kontrol">
+          <div class="group">
+            <div class="group-title">01. Input Citra</div>
+            <label class="field">
+              <span>Pilih citra (PNG / JPG / JPEG)</span>
+              <input
+                type="file"
+                id="inputGambar"
+                accept="image/png, image/jpeg"
+              />
+            </label>
+            <label class="field">
+              <span>Objek pada foto</span>
+              <select id="polaritas" class="ctl">
+                <option value="terang">Lebih terang dari latar</option>
+                <option value="gelap" selected>Lebih gelap dari latar</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="group">
+            <div class="group-title">02. Preprocessing &amp; Threshold</div>
+            <label class="check">
+              <input type="checkbox" id="useMedian" class="ctl" checked />
+              <span>Filter median 3x3 (kurangi noise)</span>
+            </label>
+            <label class="field">
+              <span>Metode threshold</span>
+              <select id="metode" class="ctl">
+                <option value="otsu">Otsu (otomatis)</option>
+                <option value="global">Global (manual)</option>
+              </select>
+            </label>
+            <label class="field">
+              <div class="label-row">
+                <span>Nilai T</span>
+                <output id="outT" class="badge">128</output>
+              </div>
+              <input
+                type="range"
+                id="sliderT"
+                class="ctl"
+                min="0"
+                max="255"
+                value="128"
+                disabled
+              />
+            </label>
+          </div>
+
+          <div class="group">
+            <div class="group-title">03. Morfologi &amp; Filter Luas</div>
+            <div class="two-col">
+              <label class="field">
+                <span>Ukuran SE</span>
+                <select id="seUkuran" class="ctl">
+                  <option value="3">3 x 3</option>
+                  <option value="5">5 x 5</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Bentuk SE</span>
+                <select id="seBentuk" class="ctl">
+                  <option value="persegi">Persegi</option>
+                  <option value="silang">Silang</option>
+                </select>
+              </label>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="useOpening" class="ctl" checked />
+              <span>Opening (hapus bintik noise)</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" id="useClosing" class="ctl" />
+              <span>Closing (tutup lubang objek)</span>
+            </label>
+            <label class="field">
+              <div class="label-row">
+                <span>Luas minimum objek</span>
+                <output id="outMin" class="badge">30 px</output>
+              </div>
+              <input
+                type="range"
+                id="sliderMin"
+                class="ctl"
+                min="0"
+                max="500"
+                value="30"
+              />
+            </label>
+          </div>
+
+          <button id="btnReset" type="button" class="btn-reset">
+            Reset Pengaturan
+          </button>
+        </aside>
+
+        <section class="stage">
+          <div class="canvas-grid">
+            <article class="card">
+              <div class="card-head">
+                <span class="step-tag">01</span>
+                <h2>Citra Asli</h2>
+              </div>
+              <div class="canvas-box">
+                <canvas id="canvasAsli" width="400" height="300"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <span class="step-tag">02</span>
+                <h2>Citra Hasil &amp; Pelabelan</h2>
+              </div>
+              <div class="canvas-box">
+                <canvas id="canvasHasil" width="400" height="300"></canvas>
+              </div>
+            </article>
+          </div>
+
+          <div class="bottom-grid">
+            <article class="card">
+              <div class="card-head">
+                <h2>Histogram Grayscale</h2>
+                <span class="legend"
+                  ><i class="dot-amber"></i> Garis kuning = Nilai T</span
+                >
+              </div>
+              <div class="canvas-box hist-box">
+                <canvas id="canvasHist" width="256" height="110"></canvas>
+              </div>
+            </article>
+
+            <article class="card">
+              <div class="card-head">
+                <h2>Informasi Teknis &amp; Matriks SE</h2>
+              </div>
+              <pre id="infoTeknis">Unggah citra untuk memulai.</pre>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="js/colorOps.js"></script>
+    <script src="js/histogram.js"></script>
+    <script src="js/filter.js"></script>
+    <script src="js/segmentation.js"></script>
+    <script src="js/morphology.js"></script>
+    <script src="js/counting.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
